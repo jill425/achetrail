@@ -18,7 +18,7 @@ AcheTrail answers two questions:
 | Part | Content | Status |
 |---|---|---|
 | `eval/` | Offline evaluation on WESAD and SWELL. Compares random split, leave-one-subject-out, and cross-dataset tests. Finds data leakage. | In progress |
-| `app/` | Flutter app. Headache diary, Apple Watch data through HealthKit, let-down alert, MOH alert, pre-visit summary. | Planned |
+| `app/` | Flutter app. Headache diary, Apple Watch data through HealthKit, let-down alert, MOH alert, pre-visit summary. | Prototype: diary, local storage, MOH alert |
 | `supabase/` | Tables and RLS policies for users who give consent. | Planned |
 
 ## Data and privacy

@@ -25,3 +25,4 @@ Obey these rules for all work in this repository.
 ## Definition of done
 
 - `cd eval && uv run pytest -q` passes.
+- `cd app && flutter analyze && flutter test` passes.
