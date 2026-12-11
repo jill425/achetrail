@@ -1,0 +1,5 @@
+subject,condition,HR,SDRR,RMSSD
+p1,no stress,70,55,40
+p1,time pressure,82,40,28
+p2,no stress,66,60,45
+p2,interruption,75,48,33
