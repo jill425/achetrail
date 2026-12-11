@@ -1,13 +1,15 @@
+import numpy as np
 import pandas as pd
 
 DEFAULT_COLUMNS = {
-    "subject": "subject",
-    "condition": "condition",
+    "subject": "PP",
+    "condition": "Condition",
     "hr_mean": "HR",
-    "sdnn": "SDRR",
     "rmssd": "RMSSD",
 }
-NO_STRESS = "no stress"
+NO_STRESS = {"R", "N"}
+MISSING = 999
+SECONDS_TO_MS = 1000.0
 
 
 def load_swell(path, columns=None):
@@ -16,10 +18,10 @@ def load_swell(path, columns=None):
     missing = [name for name in columns.values() if name not in raw.columns]
     if missing:
         raise KeyError(f"SWELL file has no columns {missing}. Give the correct names in 'columns'.")
+    heart = raw[[columns["hr_mean"], columns["rmssd"]]].astype(float).replace(MISSING, np.nan)
     return pd.DataFrame({
         "subject": raw[columns["subject"]].astype(str),
-        "stress": (raw[columns["condition"]].astype(str).str.strip().str.lower() != NO_STRESS).astype(int),
-        "hr_mean": raw[columns["hr_mean"]].astype(float),
-        "sdnn": raw[columns["sdnn"]].astype(float),
-        "rmssd": raw[columns["rmssd"]].astype(float),
+        "stress": (~raw[columns["condition"]].astype(str).str.strip().str.upper().isin(NO_STRESS)).astype(int),
+        "hr_mean": heart[columns["hr_mean"]],
+        "rmssd": heart[columns["rmssd"]] * SECONDS_TO_MS,
     })
