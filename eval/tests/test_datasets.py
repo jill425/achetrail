@@ -44,7 +44,17 @@ def test_wesad_loader_makes_one_row_per_labelled_minute(tmp_path):
     assert set(frame["subject"]) == {"S2"}
 
 
-def test_swell_loader_marks_every_condition_except_no_stress_as_stress():
+def test_swell_loader_marks_time_pressure_and_interruption_as_stress():
     frame = load_swell(FIXTURES / "swell_sample.csv")
     assert list(frame["stress"]) == [0, 1, 0, 1]
-    assert list(frame.columns) == ["subject", "stress", "hr_mean", "sdnn", "rmssd"]
+    assert list(frame.columns) == ["subject", "stress", "hr_mean", "rmssd"]
+
+
+def test_swell_loader_reads_999_as_missing():
+    frame = load_swell(FIXTURES / "swell_sample.csv")
+    assert frame[["hr_mean", "rmssd"]].iloc[2].isna().all()
+
+
+def test_swell_loader_gives_rmssd_in_milliseconds():
+    frame = load_swell(FIXTURES / "swell_sample.csv")
+    assert abs(frame["rmssd"].iloc[0] - 61.42) < 1e-6

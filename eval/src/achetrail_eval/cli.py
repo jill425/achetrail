@@ -2,7 +2,7 @@ import argparse
 from pathlib import Path
 
 from .evaluate import evaluate_cross, evaluate_split
-from .features import FEATURE_SETS, WATCH_FEATURES
+from .features import FEATURE_SETS, HEART_FEATURES
 from .report import to_markdown
 from .swell import load_swell
 from .synthetic import subject_specific_stress
@@ -16,7 +16,7 @@ def datasets(arguments):
     if arguments.wesad:
         found["WESAD"] = (load_wesad(arguments.wesad), list(FEATURE_SETS))
     if arguments.swell:
-        found["SWELL"] = (load_swell(arguments.swell), ["watch"])
+        found["SWELL"] = (load_swell(arguments.swell), ["heart"])
     return found
 
 
@@ -29,8 +29,8 @@ def run(arguments):
                 results.append(evaluate_split(frame, name, feature_set, FEATURE_SETS[feature_set], split, arguments.seed))
     if "WESAD" in found and "SWELL" in found:
         wesad, swell = found["WESAD"][0], found["SWELL"][0]
-        results.append(evaluate_cross(wesad, swell, "WESAD", "SWELL", "watch", WATCH_FEATURES, arguments.seed))
-        results.append(evaluate_cross(swell, wesad, "SWELL", "WESAD", "watch", WATCH_FEATURES, arguments.seed))
+        results.append(evaluate_cross(wesad, swell, "WESAD", "SWELL", "heart", HEART_FEATURES, arguments.seed))
+        results.append(evaluate_cross(swell, wesad, "SWELL", "WESAD", "heart", HEART_FEATURES, arguments.seed))
     return results
 
 

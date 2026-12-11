@@ -41,3 +41,11 @@ To use WESAD, download it and give its folder:
 ```sh
 uv run achetrail-eval --wesad /path/to/WESAD
 ```
+
+To use SWELL-KW, download the file "D - Physiology features (HR_HRV_SCL - final).csv" from https://doi.org/10.17026/DANS-X55-69ZP and give its path:
+
+```sh
+uv run achetrail-eval --wesad /path/to/WESAD --swell /path/to/physiology.csv
+```
+
+The results on real data are in `docs/results.md`.

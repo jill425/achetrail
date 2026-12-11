@@ -1,9 +1,10 @@
 import numpy as np
 from scipy.signal import find_peaks
 
+HEART_FEATURES = ["hr_mean", "rmssd"]
 WATCH_FEATURES = ["hr_mean", "sdnn", "rmssd"]
 FULL_FEATURES = WATCH_FEATURES + ["eda_mean", "eda_std", "eda_slope", "temp_mean", "temp_slope"]
-FEATURE_SETS = {"watch": WATCH_FEATURES, "full": FULL_FEATURES}
+FEATURE_SETS = {"heart": HEART_FEATURES, "watch": WATCH_FEATURES, "full": FULL_FEATURES}
 
 MIN_BEAT_SECONDS = 0.33
 
