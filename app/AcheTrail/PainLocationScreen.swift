@@ -1,0 +1,167 @@
+import SwiftUI
+
+struct PainLocationScreen: View {
+    @State private var record: PainRecord
+    @State private var pose: HeadPose
+    private let regionColors: Bool
+
+    static let surfaceColor = Color(red: 0.96, green: 0.36, blue: 0.28)
+    static let deepColor = Color(red: 0.74, green: 0.13, blue: 0.20)
+
+    init(launch: LaunchOptions = LaunchOptions()) {
+        _record = State(initialValue: launch.record)
+        _pose = State(initialValue: HeadPose.facing(azimuth: launch.facing.azimuth, elevation: launch.facing.elevation, zoom: launch.zoom, duration: 0))
+        regionColors = launch.regionColors
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(Copy.painLocationTitle).font(.largeTitle.bold())
+            Text(Copy.painLocationHint).font(.subheadline).foregroundStyle(.secondary)
+            HeadView(record: $record, pose: $pose, regionColors: regionColors)
+                .frame(maxWidth: .infinity)
+                .frame(height: 380)
+                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 24))
+                .clipShape(RoundedRectangle(cornerRadius: 24))
+                .overlay(alignment: .topTrailing) {
+                    if pose.isZoomed {
+                        Button(Copy.resetZoom) { pose = pose.atFullSize(duration: 0.3) }
+                            .font(.footnote)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 32)
+                            .background(.regularMaterial, in: Capsule())
+                            .padding(10)
+                            .accessibilityIdentifier("zoom-reset")
+                    }
+                }
+                .overlay(alignment: .bottom) {
+                    if let focus = record.focus {
+                        FocusBar(title: Copy.title(of: focus, in: record), depths: record.focusDepths) { depth in
+                            record.toggleFocus(depth)
+                        } remove: {
+                            record.removeFocus()
+                        }
+                        .padding(.bottom, 10)
+                    }
+                }
+            HStack(spacing: 8) {
+                ForEach(HeadViewpoint.allCases, id: \.self) { viewpoint in
+                    Button(Copy.name(viewpoint)) {
+                        pose = .facing(azimuth: viewpoint.facing.azimuth, elevation: viewpoint.facing.elevation, zoom: pose.zoom, duration: 0.35)
+                    }
+                    .buttonStyle(.bordered)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("view-\(viewpoint.rawValue)")
+                }
+            }
+            .font(.footnote)
+            HStack(alignment: .top) {
+                Text(Copy.summary(of: record))
+                    .font(.headline)
+                    .accessibilityIdentifier("selected")
+                Spacer()
+                Button(Copy.clear) { record.clear() }
+                    .disabled(record.isEmpty)
+                    .accessibilityIdentifier("clear")
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                ForEach(PainRegion.allCases, id: \.self) { region in
+                    Chip(title: Copy.name(region), depths: record.depths(of: region), isFocused: record.focus == .region(region)) {
+                        record.tap(region)
+                        pose = .facing(azimuth: region.facing.azimuth, elevation: region.facing.elevation, zoom: pose.zoom, duration: 0.35)
+                    }
+                    .accessibilityIdentifier("chip-\(region.rawValue)")
+                }
+                Chip(title: Copy.wholeHead, depths: record.wholeHeadDepths, isFocused: record.focus == .wholeHead) {
+                    record.tapWholeHead()
+                }
+                .accessibilityIdentifier("chip-wholeHead")
+            }
+            Spacer(minLength: 0)
+            Text(Copy.notMedicalAdvice).font(.footnote).foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+}
+
+struct FocusBar: View {
+    let title: String
+    let depths: Set<PainDepth>
+    let toggle: (PainDepth) -> Void
+    let remove: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .accessibilityIdentifier("focus-title")
+            ForEach(PainDepth.allCases, id: \.self) { depth in
+                let isOn = depths.contains(depth)
+                Button { toggle(depth) } label: {
+                    Text(Copy.name(depth))
+                        .font(.subheadline)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 34)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(isOn ? Color.white : Color.primary)
+                .background(isOn ? color(of: depth) : Color(.tertiarySystemFill), in: Capsule())
+                .accessibilityIdentifier("depth-\(depth.rawValue)")
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+            Button(action: remove) {
+                Image(systemName: "trash")
+                    .font(.subheadline)
+                    .frame(width: 34, height: 34)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .accessibilityLabel(Copy.remove)
+            .accessibilityIdentifier("focus-remove")
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 8)
+        .padding(.vertical, 6)
+        .background(.regularMaterial, in: Capsule())
+    }
+
+    private func color(of depth: PainDepth) -> Color {
+        depth == .surface ? PainLocationScreen.surfaceColor : PainLocationScreen.deepColor
+    }
+}
+
+struct Chip: View {
+    let title: String
+    let depths: Set<PainDepth>
+    let isFocused: Bool
+    let tap: () -> Void
+
+    var body: some View {
+        Button(action: tap) {
+            HStack(spacing: 3) {
+                Text(title)
+                    .font(.subheadline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if depths.contains(.surface) {
+                    Circle().fill(PainLocationScreen.surfaceColor).frame(width: 7, height: 7)
+                }
+                if depths.contains(.deep) {
+                    Circle().fill(PainLocationScreen.deepColor).frame(width: 7, height: 7)
+                }
+            }
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity, minHeight: 36)
+        }
+        .buttonStyle(.plain)
+        .background(depths.isEmpty ? Color(.secondarySystemFill) : PainLocationScreen.surfaceColor.opacity(0.18), in: Capsule())
+        .overlay {
+            if isFocused {
+                Capsule().strokeBorder(PainLocationScreen.surfaceColor, lineWidth: 2)
+            }
+        }
+        .accessibilityAddTraits(depths.isEmpty ? [] : .isSelected)
+    }
+}

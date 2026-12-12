@@ -12,7 +12,7 @@ Obey these rules for all work in this repository.
 ## Structure
 
 - `eval/`: Python. Offline evaluation of stress detection on public datasets.
-- `app/`: Flutter. Package name `ache_trail`. Display name "AcheTrail". Headache diary, HealthKit import, let-down detector, MOH rules, pre-visit summary.
+- `app/`: Swift. SwiftUI and RealityKit. Xcode project `AcheTrail.xcodeproj`. Display name "AcheTrail". 3D head to select the pain location, headache diary, HealthKit import, let-down detector, MOH rules, pre-visit summary.
 - `supabase/`: Migrations and row-level security (RLS) policies.
 - `docs/`: Evidence, research proposal, and design decisions.
 
@@ -25,4 +25,4 @@ Obey these rules for all work in this repository.
 ## Definition of done
 
 - `cd eval && uv run pytest -q` passes.
-- `cd app && flutter analyze && flutter test` passes.
+- `cd app && xcodebuild test -project AcheTrail.xcodeproj -scheme AcheTrail -destination 'platform=iOS Simulator,name=iPhone 18 Pro'` passes.

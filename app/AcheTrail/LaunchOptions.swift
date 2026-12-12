@@ -1,0 +1,44 @@
+import Foundation
+
+struct LaunchOptions {
+    var facing: (azimuth: Float, elevation: Float) = HeadViewpoint.front.facing
+    var zoom: Float = 1
+    var record = PainRecord()
+    var regionColors = false
+
+    init(defaults: UserDefaults = .standard) {
+        if let name = defaults.string(forKey: "viewpoint"), let known = HeadViewpoint(rawValue: name) {
+            facing = known.facing
+        }
+        if defaults.object(forKey: "azimuth") != nil {
+            facing = (defaults.float(forKey: "azimuth"), defaults.float(forKey: "elevation"))
+        }
+        if defaults.object(forKey: "zoom") != nil {
+            zoom = defaults.float(forKey: "zoom")
+        }
+        record = PainRecord(
+            areas: PainSelection(
+                surface: LaunchOptions.regions(defaults.string(forKey: "selection")),
+                deep: LaunchOptions.regions(defaults.string(forKey: "deepSelection"))
+            ),
+            points: LaunchOptions.points(defaults.string(forKey: "points")),
+            focusedPoint: defaults.object(forKey: "focusedPoint") == nil ? nil : defaults.integer(forKey: "focusedPoint")
+        )
+        regionColors = defaults.bool(forKey: "regionColors")
+    }
+
+    private static func regions(_ names: String?) -> Set<PainRegion> {
+        Set((names ?? "").split(separator: ",").compactMap { PainRegion(rawValue: String($0)) })
+    }
+
+    private static func points(_ list: String?) -> [(azimuth: Float, elevation: Float, depths: Set<PainDepth>)] {
+        (list ?? "").split(separator: ",").compactMap { item in
+            let pieces = item.split(separator: ":")
+            guard pieces.count == 3, let azimuth = Float(pieces[0]), let elevation = Float(pieces[1]) else { return nil }
+            var depths: Set<PainDepth> = []
+            if pieces[2].contains("s") { depths.insert(.surface) }
+            if pieces[2].contains("d") { depths.insert(.deep) }
+            return (azimuth, elevation, depths)
+        }
+    }
+}
