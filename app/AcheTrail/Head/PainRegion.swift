@@ -1,6 +1,6 @@
 import simd
 
-enum PainRegion: String, CaseIterable, Codable, Sendable {
+enum PainRegion: String, CaseIterable, Sendable {
     case foreheadLeft, foreheadRight
     case orbitLeft, orbitRight
     case templeLeft, templeRight

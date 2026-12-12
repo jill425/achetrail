@@ -5,9 +5,6 @@ struct PainLocationScreen: View {
     @State private var pose: HeadPose
     private let regionColors: Bool
 
-    static let surfaceColor = Color(red: 0.96, green: 0.36, blue: 0.28)
-    static let deepColor = Color(red: 0.74, green: 0.13, blue: 0.20)
-
     init(launch: LaunchOptions = LaunchOptions()) {
         _record = State(initialValue: launch.record)
         _pose = State(initialValue: HeadPose.facing(azimuth: launch.facing.azimuth, elevation: launch.facing.elevation, zoom: launch.zoom, duration: 0))
@@ -107,7 +104,7 @@ struct FocusBar: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(isOn ? Color.white : Color.primary)
-                .background(isOn ? color(of: depth) : Color(.tertiarySystemFill), in: Capsule())
+                .background(isOn ? Color(depth.color) : Color(.tertiarySystemFill), in: Capsule())
                 .accessibilityIdentifier("depth-\(depth.rawValue)")
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
@@ -126,10 +123,6 @@ struct FocusBar: View {
         .padding(.vertical, 6)
         .background(.regularMaterial, in: Capsule())
     }
-
-    private func color(of depth: PainDepth) -> Color {
-        depth == .surface ? PainLocationScreen.surfaceColor : PainLocationScreen.deepColor
-    }
 }
 
 struct Chip: View {
@@ -145,21 +138,18 @@ struct Chip: View {
                     .font(.subheadline)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                if depths.contains(.surface) {
-                    Circle().fill(PainLocationScreen.surfaceColor).frame(width: 7, height: 7)
-                }
-                if depths.contains(.deep) {
-                    Circle().fill(PainLocationScreen.deepColor).frame(width: 7, height: 7)
+                ForEach(PainDepth.allCases.filter(depths.contains), id: \.self) { depth in
+                    Circle().fill(Color(depth.color)).frame(width: 7, height: 7)
                 }
             }
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, minHeight: 36)
         }
         .buttonStyle(.plain)
-        .background(depths.isEmpty ? Color(.secondarySystemFill) : PainLocationScreen.surfaceColor.opacity(0.18), in: Capsule())
+        .background(depths.isEmpty ? Color(.secondarySystemFill) : Color(PainDepth.surface.color).opacity(0.18), in: Capsule())
         .overlay {
             if isFocused {
-                Capsule().strokeBorder(PainLocationScreen.surfaceColor, lineWidth: 2)
+                Capsule().strokeBorder(Color(PainDepth.surface.color), lineWidth: 2)
             }
         }
         .accessibilityAddTraits(depths.isEmpty ? [] : .isSelected)

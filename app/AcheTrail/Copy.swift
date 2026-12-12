@@ -8,6 +8,7 @@ enum Copy {
     static let wholeHead = "整個頭"
     static let remove = "移除"
     static let resetZoom = "還原大小"
+    static let notMedicalAdvice = "本 App 僅供記錄，不提供醫療建議。"
 
     static func title(of focus: PainFocus, in record: PainRecord) -> String {
         switch focus {
@@ -20,7 +21,6 @@ enum Copy {
             return wholeHead
         }
     }
-    static let notMedicalAdvice = "本 App 僅供記錄，不提供醫療建議。"
 
     static func name(_ depth: PainDepth) -> String {
         switch depth {

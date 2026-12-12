@@ -22,6 +22,15 @@ struct HeadPalette {
     )
 }
 
+extension PainDepth {
+    var color: UIColor {
+        switch self {
+        case .surface: UIColor(red: 0.96, green: 0.36, blue: 0.28, alpha: 1)
+        case .deep: UIColor(red: 0.74, green: 0.13, blue: 0.20, alpha: 1)
+        }
+    }
+}
+
 @MainActor
 enum HeadEntity {
     static let pivotName = "pivot"
@@ -110,9 +119,9 @@ enum HeadEntity {
             let isFocused = record.focus == .point(point.id)
             var pins: [ModelEntity] = []
             if point.depths.contains(.surface) {
-                pins.append(mark(isFocused ? focusedDotMesh : dotMesh, glow(selectedShellColor, opacity: 1), at: skin))
+                pins.append(mark(isFocused ? focusedDotMesh : dotMesh, glow(PainDepth.surface.color, opacity: 1), at: skin))
             } else {
-                pins.append(mark(entryMesh, glow(selectedDeepColor, opacity: 1), at: skin))
+                pins.append(mark(entryMesh, glow(PainDepth.deep.color, opacity: 1), at: skin))
             }
             if isFocused {
                 pins.append(mark(focusMesh, glow(.white, opacity: 1), at: skin + point.direction * 0.0062 / zoom))
@@ -122,10 +131,10 @@ enum HeadEntity {
                 marks.addChild(pin)
             }
             if point.depths.contains(.deep) {
-                marks.addChild(mark(glowCoreMesh, glow(selectedDeepColor, opacity: 1), at: inside))
-                marks.addChild(mark(glowMesh, glow(selectedDeepColor, opacity: 0.35), at: inside))
+                marks.addChild(mark(glowCoreMesh, glow(PainDepth.deep.color, opacity: 1), at: inside))
+                marks.addChild(mark(glowMesh, glow(PainDepth.deep.color, opacity: 0.35), at: inside))
                 let reach = simd_length(skin - inside)
-                let line = mark(MeshResource.generateCylinder(height: reach, radius: 0.0007), glow(selectedDeepColor, opacity: 1), at: (skin + inside) / 2)
+                let line = mark(MeshResource.generateCylinder(height: reach, radius: 0.0007), glow(PainDepth.deep.color, opacity: 1), at: (skin + inside) / 2)
                 line.orientation = simd_quatf(from: [0, 1, 0], to: simd_normalize(skin - inside))
                 marks.addChild(line)
             }
@@ -157,8 +166,6 @@ enum HeadEntity {
         }
     }
 
-    private static let selectedShellColor = UIColor(red: 0.96, green: 0.36, blue: 0.28, alpha: 1)
-    private static let selectedDeepColor = UIColor(red: 0.74, green: 0.13, blue: 0.20, alpha: 1)
     private static let selectedShellOpacity: Float = 0.5
 
     private static func wireMaterial(_ color: UIColor) -> UnlitMaterial {
@@ -172,9 +179,9 @@ enum HeadEntity {
             return depth == .surface ? shell(mapColor(for: region), opacity: selectedShellOpacity) : solid(mapColor(for: region))
         }
         switch (depth, isSelected) {
-        case (.surface, true): return shell(selectedShellColor, opacity: selectedShellOpacity)
+        case (.surface, true): return shell(PainDepth.surface.color, opacity: selectedShellOpacity)
         case (.surface, false): return shell(palette.shell, opacity: palette.shellOpacity)
-        case (.deep, true): return solid(selectedDeepColor)
+        case (.deep, true): return solid(PainDepth.deep.color)
         case (.deep, false): return solid(palette.deep)
         }
     }

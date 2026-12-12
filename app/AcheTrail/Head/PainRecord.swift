@@ -1,6 +1,6 @@
 import simd
 
-struct PainPoint: Identifiable, Equatable, Sendable {
+struct PainPoint: Equatable, Sendable {
     let id: Int
     let azimuth: Float
     let elevation: Float

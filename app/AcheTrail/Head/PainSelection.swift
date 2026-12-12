@@ -1,14 +1,14 @@
-enum PainDepth: String, CaseIterable, Codable, Sendable {
+enum PainDepth: String, CaseIterable, Sendable {
     case surface, deep
 }
 
-struct PainSpot: Hashable, Codable, Sendable {
+struct PainSpot: Hashable, Sendable {
     let region: PainRegion
     let depth: PainDepth
 }
 
 struct PainSelection: Equatable, Sendable {
-    private(set) var spots: Set<PainSpot> = []
+    private var spots: Set<PainSpot> = []
 
     init(surface: Set<PainRegion> = [], deep: Set<PainRegion> = []) {
         spots = Set(surface.map { PainSpot(region: $0, depth: .surface) })
