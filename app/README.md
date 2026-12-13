@@ -4,8 +4,16 @@ Swift app for iOS 18 and later. The app uses SwiftUI and RealityKit. It has no t
 
 ## Run the tests
 
+The tests use a simulator with the name `AcheTrail check`. Only this project uses this simulator, thus other apps cannot come to the front during a UI test. Make the simulator one time:
+
 ```sh
-xcodebuild test -project AcheTrail.xcodeproj -scheme AcheTrail -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+xcrun simctl create "AcheTrail check" "iPhone 18 Pro"
+```
+
+Then run the tests:
+
+```sh
+xcodebuild test -project AcheTrail.xcodeproj -scheme AcheTrail -destination 'platform=iOS Simulator,name=AcheTrail check'
 ```
 
 ## Head model
