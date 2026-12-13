@@ -31,14 +31,16 @@ struct LaunchOptions {
         Set((names ?? "").split(separator: ",").compactMap { PainRegion(rawValue: String($0)) })
     }
 
-    private static func points(_ list: String?) -> [(azimuth: Float, elevation: Float, depths: Set<PainDepth>)] {
+    private static func points(_ list: String?) -> [(azimuth: Float, elevation: Float, depths: Set<PainDepth>, intensity: PainIntensity, pulseSeconds: Double?)] {
         (list ?? "").split(separator: ",").compactMap { item in
             let pieces = item.split(separator: ":")
-            guard pieces.count == 3, let azimuth = Float(pieces[0]), let elevation = Float(pieces[1]) else { return nil }
+            guard pieces.count >= 3, let azimuth = Float(pieces[0]), let elevation = Float(pieces[1]) else { return nil }
             var depths: Set<PainDepth> = []
             if pieces[2].contains("s") { depths.insert(.surface) }
             if pieces[2].contains("d") { depths.insert(.deep) }
-            return (azimuth, elevation, depths)
+            let intensity = pieces.count > 3 ? Int(pieces[3]).flatMap(PainIntensity.init) : nil
+            let pulseSeconds = pieces.count > 4 ? Double(pieces[4]) : nil
+            return (azimuth, elevation, depths, intensity ?? .mild, pulseSeconds)
         }
     }
 }

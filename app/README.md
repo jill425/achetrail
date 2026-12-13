@@ -21,6 +21,9 @@ The user records where the pain is and how deep the pain feels. There are two de
 - A tap on the head puts a pain point at that position. A pinch makes the head larger for a more accurate tap.
 - A region button selects a full region. The "whole head" button selects all regions.
 - Each point and each region can be at the surface, deep, or the two depths at the same time. The bar below the head sets the depth of the item in focus.
+- A hold on the head puts a pain point and sets its intensity. There are three intensities: mild, moderate, and severe. A longer hold gives a higher intensity. A point with a higher intensity is larger. During the hold, a red glow comes out from the position of the finger. The glow is larger than the finger and becomes larger with the intensity. After the hold starts, a movement of the finger does not turn the head.
+- Each point becomes larger and smaller at a slow rhythm. The pulse button in the bar sets the rhythm of the point in focus. The user taps the button at the rhythm of the pain. One tap after a stop of more than 2 seconds sets the slow rhythm again.
+- A region has no intensity and no pulse.
 
 The model has two layers:
 

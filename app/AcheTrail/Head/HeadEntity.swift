@@ -31,6 +31,43 @@ extension PainDepth {
     }
 }
 
+extension PainIntensity {
+    var markScale: Float {
+        switch self {
+        case .mild: 1
+        case .moderate: 1.3
+        case .severe: 1.6
+        }
+    }
+}
+
+struct PulseComponent: Component {
+    var restScale: Float
+    var seconds: Double
+
+    static let swell: Float = 0.22
+
+    func scale(at time: Double) -> Float {
+        let wave = Float(0.5 - 0.5 * cos(2 * Double.pi * time / seconds))
+        return restScale * (1 + PulseComponent.swell * wave)
+    }
+}
+
+final class PulseSystem: System {
+    private static let pulsing = EntityQuery(where: .has(PulseComponent.self))
+    private var time: Double = 0
+
+    init(scene: Scene) {}
+
+    func update(context: SceneUpdateContext) {
+        time += context.deltaTime
+        for entity in context.entities(matching: PulseSystem.pulsing, updatingSystemWhen: .rendering) {
+            guard let pulse = entity.components[PulseComponent.self] else { continue }
+            entity.scale = SIMD3<Float>(repeating: pulse.scale(at: time))
+        }
+    }
+}
+
 @MainActor
 enum HeadEntity {
     static let pivotName = "pivot"
@@ -52,6 +89,8 @@ enum HeadEntity {
     }
 
     static func make(from mesh: HeadMesh) async throws -> Entity {
+        PulseComponent.registerComponent()
+        PulseSystem.registerSystem()
         let pivot = Entity()
         pivot.name = pivotName
         let head = Entity()
@@ -101,9 +140,10 @@ enum HeadEntity {
     }
 
     private static var shownMarks: ShownMarks?
-    private static let dotMesh = MeshResource.generateSphere(radius: 0.0052)
-    private static let entryMesh = MeshResource.generateSphere(radius: 0.0024)
-    private static let focusedDotMesh = MeshResource.generateSphere(radius: 0.0072)
+    private static let dotRadius: Float = 0.0052
+    private static let entryRadius: Float = 0.0024
+    private static let dotMesh = MeshResource.generateSphere(radius: dotRadius)
+    private static let entryMesh = MeshResource.generateSphere(radius: entryRadius)
     private static let focusMesh = MeshResource.generateSphere(radius: 0.003)
     private static let glowCoreMesh = MeshResource.generateSphere(radius: 0.011)
     private static let glowMesh = MeshResource.generateSphere(radius: 0.02)
@@ -116,28 +156,34 @@ enum HeadEntity {
         for point in record.points {
             let skin = HeadShape.surfacePoint(along: point.direction) * metersPerUnit
             let inside = HeadShape.surfacePoint(along: point.direction, at: .deep) * metersPerUnit
-            let isFocused = record.focus == .point(point.id)
-            var pins: [ModelEntity] = []
-            if point.depths.contains(.surface) {
-                pins.append(mark(isFocused ? focusedDotMesh : dotMesh, glow(PainDepth.surface.color, opacity: 1), at: skin))
-            } else {
-                pins.append(mark(entryMesh, glow(PainDepth.deep.color, opacity: 1), at: skin))
+            let isOnSurface = point.depths.contains(.surface)
+            let pin = isOnSurface
+                ? mark(dotMesh, glow(PainDepth.surface.color, opacity: 1), at: skin)
+                : mark(entryMesh, glow(PainDepth.deep.color, opacity: 1), at: skin)
+            if record.focus == .point(point.id) {
+                let reach = (isOnSurface ? dotRadius : entryRadius) + 0.001
+                pin.addChild(mark(focusMesh, glow(.white, opacity: 1), at: point.direction * reach))
             }
-            if isFocused {
-                pins.append(mark(focusMesh, glow(.white, opacity: 1), at: skin + point.direction * 0.0062 / zoom))
-            }
-            for pin in pins {
-                pin.scale = SIMD3<Float>(repeating: 1 / zoom)
-                marks.addChild(pin)
-            }
+            marks.addChild(pin)
+            let pulseSeconds = point.pulseSeconds ?? PainPulse.restingSeconds
+            show(pin, atRestScale: (isOnSurface ? point.intensity.markScale : 1) / zoom, pulseSeconds: isOnSurface ? pulseSeconds : nil)
             if point.depths.contains(.deep) {
-                marks.addChild(mark(glowCoreMesh, glow(PainDepth.deep.color, opacity: 1), at: inside))
-                marks.addChild(mark(glowMesh, glow(PainDepth.deep.color, opacity: 0.35), at: inside))
+                for blob in [mark(glowCoreMesh, glow(PainDepth.deep.color, opacity: 1), at: inside), mark(glowMesh, glow(PainDepth.deep.color, opacity: 0.35), at: inside)] {
+                    marks.addChild(blob)
+                    show(blob, atRestScale: point.intensity.markScale, pulseSeconds: pulseSeconds)
+                }
                 let reach = simd_length(skin - inside)
                 let line = mark(MeshResource.generateCylinder(height: reach, radius: 0.0007), glow(PainDepth.deep.color, opacity: 1), at: (skin + inside) / 2)
                 line.orientation = simd_quatf(from: [0, 1, 0], to: simd_normalize(skin - inside))
                 marks.addChild(line)
             }
+        }
+    }
+
+    private static func show(_ mark: Entity, atRestScale restScale: Float, pulseSeconds: Double?) {
+        mark.scale = SIMD3<Float>(repeating: restScale)
+        if let pulseSeconds {
+            mark.components.set(PulseComponent(restScale: restScale, seconds: pulseSeconds))
         }
     }
 

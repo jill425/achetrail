@@ -126,6 +126,78 @@ final class PainLocationUITests: XCTestCase {
     }
 
     @MainActor
+    private func expectIntensity(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
+        let intensity = app.staticTexts["focus-intensity"]
+        let matches = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", text), object: intensity)
+        XCTAssertEqual(XCTWaiter().wait(for: [matches], timeout: 5), .completed, "intensity is not \(text)", file: file, line: line)
+    }
+
+    @MainActor
+    func testATapPutsAMildPoint() {
+        point(0.58, 0.28).tap()
+        expectIntensity("輕")
+    }
+
+    @MainActor
+    func testALongHoldPutsASeverePointAndTheReleaseKeepsIt() {
+        point(0.58, 0.28).press(forDuration: 3)
+        expectIntensity("重")
+        expectSummary("表層：左前額（點）")
+    }
+
+    @MainActor
+    func testAShortHoldPutsAMildPoint() {
+        point(0.58, 0.28).press(forDuration: 0.55)
+        expectIntensity("輕")
+    }
+
+    @MainActor
+    func testAHoldOfMoreThanOneSecondPutsAModeratePoint() {
+        point(0.58, 0.28).press(forDuration: 1.15)
+        expectIntensity("中")
+    }
+
+    @MainActor
+    func testAHoldOnASeverePointKeepsThePointAndStartsAgainFromMild() {
+        point(0.58, 0.28).press(forDuration: 3)
+        expectIntensity("重")
+        point(0.58, 0.28).press(forDuration: 0.55)
+        expectIntensity("輕")
+        expectSummary("表層：左前額（點）")
+    }
+
+    @MainActor
+    func testAFingerThatMovesAfterAHoldStartsKeepsThePointAndDoesNotTurnTheHead() {
+        point(0.58, 0.28).press(forDuration: 1.2, thenDragTo: point(0.30, 0.28))
+        sleep(1)
+        expectSummary("表層：左前額（點）")
+        point(0.58, 0.28).tap()
+        expectSummary("還沒選擇位置")
+    }
+
+    @MainActor
+    func testTapsOnThePulseButtonSetTheRhythmAndOneLaterTapSetsTheSlowRhythmAgain() {
+        point(0.58, 0.28).tap()
+        let pulse = app.buttons["focus-pulse"]
+        XCTAssertFalse(pulse.isSelected)
+        pulse.tap()
+        pulse.tap()
+        pulse.tap()
+        XCTAssertTrue(pulse.isSelected)
+        sleep(3)
+        pulse.tap()
+        XCTAssertFalse(pulse.isSelected)
+    }
+
+    @MainActor
+    func testARegionInFocusHasNoPulseButton() {
+        app.buttons["chip-vertex"].tap()
+        expectSummary("表層：頭頂")
+        XCTAssertFalse(app.buttons["focus-pulse"].exists)
+        XCTAssertFalse(app.staticTexts["focus-intensity"].exists)
+    }
+
+    @MainActor
     func testAPinchOutMakesTheHeadLargerAndDoesNotTurnIt() {
         app.buttons["view-back"].tap()
         sleep(1)

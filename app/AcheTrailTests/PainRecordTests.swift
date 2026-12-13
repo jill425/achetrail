@@ -153,3 +153,126 @@ struct PainRecordTests {
         #expect(record.focus.map { Copy.title(of: $0, in: record) } == "整個頭")
     }
 }
+
+struct PainIntensityTests {
+    static let leftTemple: (azimuth: Float, elevation: Float) = (62, 14)
+
+    @Test func aShortTouchIsNotAHold() {
+        #expect(PainIntensity.held(for: 0.2) == nil)
+    }
+
+    @Test func aLongerHoldGivesAHigherIntensityUpToSevere() {
+        #expect(PainIntensity.held(for: 0.4) == .mild)
+        #expect(PainIntensity.held(for: 1.0) == .moderate)
+        #expect(PainIntensity.held(for: 1.6) == .severe)
+        #expect(PainIntensity.held(for: 30) == .severe)
+    }
+
+    @Test func eachIntensityStartsAtItsHoldTime() {
+        for intensity in PainIntensity.allCases {
+            #expect(PainIntensity.held(for: intensity.secondsToHold) == intensity)
+        }
+    }
+
+    @Test func aTapPutsAMildPointThatDoesNotPulse() {
+        var record = PainRecord()
+        record.tapHead(azimuth: 62, elevation: 14)
+        #expect(record.points[0].intensity == .mild)
+        #expect(record.points[0].pulseSeconds == nil)
+    }
+
+    @Test func aHoldOnAnEmptyPlacePutsAMildPointAndFocusesIt() {
+        var record = PainRecord()
+        let began = record.holdHead(azimuth: 62, elevation: 14)
+        #expect(began)
+        #expect(record.points.count == 1)
+        #expect(record.points[0].intensity == .mild)
+        #expect(record.focus == .point(record.points[0].id))
+    }
+
+    @Test func aHoldOutsideAllRegionsPutsNoPoint() {
+        var record = PainRecord()
+        let began = record.holdHead(azimuth: 0, elevation: -10)
+        #expect(!began)
+        #expect(record.isEmpty)
+    }
+
+    @Test func aHoldOnAPointInFocusKeepsThePointAndStartsAgainFromMild() {
+        var record = PainRecord()
+        record.tapHead(azimuth: 62, elevation: 14)
+        record.setFocusIntensity(.severe)
+        record.holdHead(azimuth: 63, elevation: 14)
+        #expect(record.points.count == 1)
+        #expect(record.points[0].intensity == .mild)
+        #expect(record.focus == .point(record.points[0].id))
+    }
+
+    @Test func aHoldOnAPointThatIsNotInFocusFocusesIt() {
+        var record = PainRecord()
+        record.tapHead(azimuth: 62, elevation: 14)
+        record.tapHead(azimuth: 20, elevation: 25)
+        record.holdHead(azimuth: 62, elevation: 14)
+        #expect(record.points.count == 2)
+        #expect(record.focus == .point(record.points[0].id))
+    }
+
+    @Test func theIntensityOfThePointInFocusCanChange() {
+        var record = PainRecord()
+        record.holdHead(azimuth: 62, elevation: 14)
+        record.setFocusIntensity(.moderate)
+        #expect(record.focusedPoint?.intensity == .moderate)
+    }
+
+    @Test func aRegionInFocusHasNoIntensityAndNoPulse() {
+        var record = PainRecord()
+        record.tap(.vertex)
+        record.setFocusIntensity(.severe)
+        record.setFocusPulse(seconds: 0.8)
+        #expect(record.focusedPoint == nil)
+        #expect(record.points.isEmpty)
+    }
+
+    @Test func thePulseOfThePointInFocusCanStartAndStop() {
+        var record = PainRecord()
+        record.tapHead(azimuth: 62, elevation: 14)
+        record.setFocusPulse(seconds: 0.8)
+        #expect(record.focusedPoint?.pulseSeconds == 0.8)
+        record.setFocusPulse(seconds: nil)
+        #expect(record.focusedPoint?.pulseSeconds == nil)
+    }
+}
+
+struct PainPulseTests {
+    @Test func oneTapGivesNoPulse() {
+        #expect(PainPulse.seconds(fromTapsAt: []) == nil)
+        #expect(PainPulse.seconds(fromTapsAt: [10]) == nil)
+    }
+
+    @Test func twoTapsGiveTheTimeBetweenThem() {
+        let seconds = PainPulse.seconds(fromTapsAt: [10, 10.8])
+        #expect(abs((seconds ?? 0) - 0.8) < 0.0001)
+    }
+
+    @Test func moreTapsGiveTheMeanTimeBetweenThem() {
+        let seconds = PainPulse.seconds(fromTapsAt: [10, 11, 11.5])
+        #expect(abs((seconds ?? 0) - 0.75) < 0.0001)
+    }
+
+    @Test func onlyTheLastFourGapsCount() {
+        let seconds = PainPulse.seconds(fromTapsAt: [0, 1.9, 2.9, 3.9, 4.9, 5.9])
+        #expect(abs((seconds ?? 0) - 1) < 0.0001)
+    }
+
+    @Test func aTapAfterALongStopStopsThePulse() {
+        #expect(PainPulse.seconds(fromTapsAt: [10, 10.8, 15]) == nil)
+    }
+
+    @Test func tapsAfterALongStopStartANewPulse() {
+        let seconds = PainPulse.seconds(fromTapsAt: [10, 10.8, 15, 15.5])
+        #expect(abs((seconds ?? 0) - 0.5) < 0.0001)
+    }
+
+    @Test func veryFastTapsGiveTheShortestPulse() {
+        #expect(PainPulse.seconds(fromTapsAt: [10, 10.05]) == PainPulse.shortestSeconds)
+    }
+}
