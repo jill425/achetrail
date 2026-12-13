@@ -25,4 +25,4 @@ Obey these rules for all work in this repository.
 ## Definition of done
 
 - `cd eval && uv run pytest -q` passes.
-- `cd app && xcodebuild test -project AcheTrail.xcodeproj -scheme AcheTrail -destination 'platform=iOS Simulator,name=iPhone 18 Pro'` passes.
+- `cd app && xcodebuild test -project AcheTrail.xcodeproj -scheme AcheTrail -destination 'platform=iOS Simulator,name=AcheTrail check'` passes. `AcheTrail check` is an iPhone 18 Pro simulator that only this project uses. `app/README.md` tells you how to make it.

@@ -3,6 +3,8 @@ import SwiftUI
 struct PainLocationScreen: View {
     @State private var record: PainRecord
     @State private var pose: HeadPose
+    @State private var pulseTaps: [Double] = []
+    @State private var pulseTapCount = 0
     private let regionColors: Bool
 
     init(launch: LaunchOptions = LaunchOptions()) {
@@ -33,14 +35,20 @@ struct PainLocationScreen: View {
                 }
                 .overlay(alignment: .bottom) {
                     if let focus = record.focus {
-                        FocusBar(title: Copy.title(of: focus, in: record), depths: record.focusDepths) { depth in
+                        FocusBar(title: Copy.title(of: focus, in: record), depths: record.focusDepths, point: record.focusedPoint) { depth in
                             record.toggleFocus(depth)
+                        } tapPulse: {
+                            pulseTaps.append(Date.timeIntervalSinceReferenceDate)
+                            pulseTapCount += 1
+                            record.setFocusPulse(seconds: PainPulse.seconds(fromTapsAt: pulseTaps))
                         } remove: {
                             record.removeFocus()
                         }
                         .padding(.bottom, 10)
                     }
                 }
+                .onChange(of: record.focus) { pulseTaps = [] }
+                .sensoryFeedback(.impact(weight: .light), trigger: pulseTapCount)
             HStack(spacing: 8) {
                 ForEach(HeadViewpoint.allCases, id: \.self) { viewpoint in
                     Button(Copy.name(viewpoint)) {
@@ -85,7 +93,9 @@ struct PainLocationScreen: View {
 struct FocusBar: View {
     let title: String
     let depths: Set<PainDepth>
+    let point: PainPoint?
     let toggle: (PainDepth) -> Void
+    let tapPulse: () -> Void
     let remove: () -> Void
 
     var body: some View {
@@ -93,19 +103,40 @@ struct FocusBar: View {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .accessibilityIdentifier("focus-title")
+            if let point {
+                Text(Copy.name(point.intensity))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("focus-intensity")
+            }
             ForEach(PainDepth.allCases, id: \.self) { depth in
                 let isOn = depths.contains(depth)
                 Button { toggle(depth) } label: {
                     Text(Copy.name(depth))
                         .font(.subheadline)
-                        .padding(.horizontal, 14)
+                        .padding(.horizontal, 10)
                         .frame(minHeight: 34)
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(isOn ? Color.white : Color.primary)
                 .background(isOn ? Color(depth.color) : Color(.tertiarySystemFill), in: Capsule())
                 .accessibilityIdentifier("depth-\(depth.rawValue)")
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+            if let point {
+                let isOn = point.pulseSeconds != nil
+                Button(action: tapPulse) {
+                    Image(systemName: "metronome")
+                        .font(.subheadline)
+                        .frame(width: 40, height: 34)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(isOn ? Color.white : Color.primary)
+                .background(isOn ? Color(PainDepth.surface.color) : Color(.tertiarySystemFill), in: Capsule())
+                .accessibilityLabel(Copy.pulse)
+                .accessibilityIdentifier("focus-pulse")
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
             Button(action: remove) {

@@ -8,17 +8,25 @@ enum Copy {
     static let wholeHead = "整個頭"
     static let remove = "移除"
     static let resetZoom = "還原大小"
+    static let pulse = "節奏"
     static let notMedicalAdvice = "本 App 僅供記錄，不提供醫療建議。"
 
     static func title(of focus: PainFocus, in record: PainRecord) -> String {
         switch focus {
-        case .point(let id):
-            let region = record.points.first { $0.id == id }?.region
-            return (region.map(name) ?? "") + "的痛點"
+        case .point:
+            return (record.focusedPoint?.region.map(name) ?? "") + "的痛點"
         case .region(let region):
             return name(region) + "整區"
         case .wholeHead:
             return wholeHead
+        }
+    }
+
+    static func name(_ intensity: PainIntensity) -> String {
+        switch intensity {
+        case .mild: "輕"
+        case .moderate: "中"
+        case .severe: "重"
         }
     }
 
