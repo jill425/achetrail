@@ -4,6 +4,7 @@ struct PainLocationScreen: View {
     @State private var record: PainRecord
     @State private var pose: HeadPose
     @State private var pulseTaps: [Double] = []
+    @State private var pulseTapCount = 0
     private let regionColors: Bool
 
     init(launch: LaunchOptions = LaunchOptions()) {
@@ -38,6 +39,7 @@ struct PainLocationScreen: View {
                             record.toggleFocus(depth)
                         } tapPulse: {
                             pulseTaps.append(Date.timeIntervalSinceReferenceDate)
+                            pulseTapCount += 1
                             record.setFocusPulse(seconds: PainPulse.seconds(fromTapsAt: pulseTaps))
                         } remove: {
                             record.removeFocus()
@@ -46,7 +48,7 @@ struct PainLocationScreen: View {
                     }
                 }
                 .onChange(of: record.focus) { pulseTaps = [] }
-                .sensoryFeedback(.impact(weight: .light), trigger: pulseTaps.count)
+                .sensoryFeedback(.impact(weight: .light), trigger: pulseTapCount)
             HStack(spacing: 8) {
                 ForEach(HeadViewpoint.allCases, id: \.self) { viewpoint in
                     Button(Copy.name(viewpoint)) {
