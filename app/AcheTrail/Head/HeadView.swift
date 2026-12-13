@@ -12,7 +12,6 @@ struct HeadView: View {
     @State private var fingerPlace = CGPoint.zero
     @GestureState private var fingerIsOnTheHead = false
     @State private var holding: Task<Void, Never>?
-    @State private var recordBeforeTheHold: PainRecord?
     @State private var holdSteps = 0
     @State private var modelFailed = false
     @Environment(\.colorScheme) private var colorScheme
@@ -144,12 +143,10 @@ struct HeadView: View {
                 waited = intensity.secondsToHold
                 if Task.isCancelled { return }
                 if intensity == .mild {
-                    let before = record
                     guard record.holdHead(azimuth: azimuth, elevation: elevation, reachDegrees: PainRecord.reachDegrees / pose.zoom) else {
                         touch = .spent
                         return
                     }
-                    recordBeforeTheHold = before
                     touch = .held
                 } else {
                     record.setFocusIntensity(intensity)
@@ -161,14 +158,13 @@ struct HeadView: View {
 
     private func endTheTouch() {
         holding?.cancel()
+        if case .held = touch { record.endHold() }
         touch = .none
     }
 
     private func giveUpTheTouch() {
         holding?.cancel()
-        if case .held = touch, let before = recordBeforeTheHold {
-            record = before
-        }
+        if case .held = touch { record.cancelHold() }
         if case .none = touch { return }
         touch = .spent
     }
@@ -217,6 +213,5 @@ struct HoldGlow: View {
                 .animation(.spring(duration: 0.3), value: intensity)
                 .scaleEffect(HoldGlow.scale(at: timeline.date.timeIntervalSinceReferenceDate, seconds: seconds))
         }
-        .accessibilityIdentifier("hold-glow")
     }
 }

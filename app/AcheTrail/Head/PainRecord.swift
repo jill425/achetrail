@@ -9,10 +9,6 @@ enum PainIntensity: Int, CaseIterable, Sendable {
     var secondsToHold: Double {
         PainIntensity.secondsToStartAHold + Double(rawValue - 1) * PainIntensity.secondsForEachStep
     }
-
-    static func held(for seconds: Double) -> PainIntensity? {
-        allCases.last { seconds >= $0.secondsToHold }
-    }
 }
 
 enum PainPulse {
@@ -61,6 +57,13 @@ struct PainRecord: Equatable, Sendable {
     private(set) var areas = PainSelection()
     private(set) var focus: PainFocus?
     private var nextPointID = 0
+    private var beforeTheHold: BeforeTheHold?
+
+    private struct BeforeTheHold: Equatable, Sendable {
+        let points: [PainPoint]
+        let focus: PainFocus?
+        let nextPointID: Int
+    }
 
     static let reachDegrees: Float = 7
 
@@ -149,6 +152,7 @@ struct PainRecord: Equatable, Sendable {
     @discardableResult
     mutating func holdHead(azimuth: Float, elevation: Float, reachDegrees: Float = PainRecord.reachDegrees) -> Bool {
         guard PainRegion.at(azimuth: azimuth, elevation: elevation) != nil else { return false }
+        beforeTheHold = BeforeTheHold(points: points, focus: focus, nextPointID: nextPointID)
         if let near = pointID(nearAzimuth: azimuth, elevation: elevation, reachDegrees: reachDegrees) {
             focus = .point(near)
             setFocusIntensity(.mild)
@@ -156,6 +160,18 @@ struct PainRecord: Equatable, Sendable {
             addPoint(azimuth: azimuth, elevation: elevation)
         }
         return true
+    }
+
+    mutating func endHold() {
+        beforeTheHold = nil
+    }
+
+    mutating func cancelHold() {
+        guard let before = beforeTheHold else { return }
+        points = before.points
+        focus = before.focus
+        nextPointID = before.nextPointID
+        beforeTheHold = nil
     }
 
     mutating func setFocusIntensity(_ intensity: PainIntensity) {

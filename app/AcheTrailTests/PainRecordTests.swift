@@ -157,21 +157,13 @@ struct PainRecordTests {
 struct PainIntensityTests {
     static let leftTemple: (azimuth: Float, elevation: Float) = (62, 14)
 
-    @Test func aShortTouchIsNotAHold() {
-        #expect(PainIntensity.held(for: 0.2) == nil)
+    @Test func aHoldStartsAtMildAfterAShortTime() {
+        #expect(PainIntensity.mild.secondsToHold == 0.35)
     }
 
-    @Test func aLongerHoldGivesAHigherIntensityUpToSevere() {
-        #expect(PainIntensity.held(for: 0.4) == .mild)
-        #expect(PainIntensity.held(for: 1.0) == .moderate)
-        #expect(PainIntensity.held(for: 1.6) == .severe)
-        #expect(PainIntensity.held(for: 30) == .severe)
-    }
-
-    @Test func eachIntensityStartsAtItsHoldTime() {
-        for intensity in PainIntensity.allCases {
-            #expect(PainIntensity.held(for: intensity.secondsToHold) == intensity)
-        }
+    @Test func eachHigherIntensityNeedsALongerHold() {
+        #expect(abs(PainIntensity.moderate.secondsToHold - 0.95) < 0.0001)
+        #expect(abs(PainIntensity.severe.secondsToHold - 1.55) < 0.0001)
     }
 
     @Test func aTapPutsAMildPointThatDoesNotPulse() {
@@ -214,6 +206,37 @@ struct PainIntensityTests {
         record.holdHead(azimuth: 62, elevation: 14)
         #expect(record.points.count == 2)
         #expect(record.focus == .point(record.points[0].id))
+    }
+
+    @Test func aCanceledHoldOnAnEmptyPlaceRemovesThePoint() {
+        var record = PainRecord()
+        record.holdHead(azimuth: 62, elevation: 14)
+        record.setFocusIntensity(.severe)
+        record.cancelHold()
+        #expect(record == PainRecord())
+    }
+
+    @Test func aCanceledHoldOnAPointGivesBackItsIntensityAndTheFocus() {
+        var record = PainRecord()
+        record.tapHead(azimuth: 62, elevation: 14)
+        record.setFocusIntensity(.severe)
+        record.tapHead(azimuth: 20, elevation: 25)
+        let before = record
+        record.holdHead(azimuth: 62, elevation: 14)
+        record.cancelHold()
+        #expect(record == before)
+        #expect(record.points[0].intensity == .severe)
+        #expect(record.focus == .point(record.points[1].id))
+    }
+
+    @Test func aCancelAfterTheHoldEndsKeepsThePoint() {
+        var record = PainRecord()
+        record.holdHead(azimuth: 62, elevation: 14)
+        record.setFocusIntensity(.moderate)
+        record.endHold()
+        record.cancelHold()
+        #expect(record.points.count == 1)
+        #expect(record.focusedPoint?.intensity == .moderate)
     }
 
     @Test func theIntensityOfThePointInFocusCanChange() {
