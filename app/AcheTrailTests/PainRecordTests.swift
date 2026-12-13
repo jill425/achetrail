@@ -181,11 +181,11 @@ struct PainIntensityTests {
         #expect(record.points[0].pulseSeconds == nil)
     }
 
-    @Test func aHoldOnAnEmptyPlacePutsAMildPointAndFocusesIt() {
+    @Test func aHoldOnAnEmptyPlacePutsAMildPointAndFocusesIt() throws {
         var record = PainRecord()
         let began = record.holdHead(azimuth: 62, elevation: 14)
         #expect(began)
-        #expect(record.points.count == 1)
+        try #require(record.points.count == 1)
         #expect(record.points[0].intensity == .mild)
         #expect(record.focus == .point(record.points[0].id))
     }

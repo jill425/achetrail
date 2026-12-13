@@ -179,6 +179,7 @@ final class PainLocationUITests: XCTestCase {
     func testTapsOnThePulseButtonSetTheRhythmAndOneLaterTapSetsTheSlowRhythmAgain() {
         point(0.58, 0.28).tap()
         let pulse = app.buttons["focus-pulse"]
+        XCTAssertTrue(pulse.waitForExistence(timeout: 5))
         XCTAssertFalse(pulse.isSelected)
         pulse.tap()
         pulse.tap()
@@ -191,8 +192,11 @@ final class PainLocationUITests: XCTestCase {
 
     @MainActor
     func testARegionInFocusHasNoPulseButton() {
+        point(0.58, 0.28).tap()
+        XCTAssertTrue(app.buttons["focus-pulse"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["focus-intensity"].exists)
         app.buttons["chip-vertex"].tap()
-        expectSummary("表層：頭頂")
+        expectSummary("表層：頭頂、左前額（點）")
         XCTAssertFalse(app.buttons["focus-pulse"].exists)
         XCTAssertFalse(app.staticTexts["focus-intensity"].exists)
     }
