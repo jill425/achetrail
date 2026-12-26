@@ -29,34 +29,38 @@ Do not connect the white wire of the Grove GSR cable.
 
 ## Install the tools
 
-1. Install Arduino IDE 2.
-2. Open **Settings**. Add this URL to **Additional boards manager URLs**:
-   `https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json`
-3. Open **Boards Manager**. Install **Seeed nRF52 Boards**.
-4. Open **Library Manager**. Install **Adafruit LPS28**. Accept the dependencies.
-5. Open **Library Manager**. Install **Seeed Arduino LSM6DS3**.
+1. Install Visual Studio Code.
+2. Install the **PlatformIO IDE** extension.
+
+PlatformIO downloads the board platform and the libraries during the first build. `platformio.ini` gives their names.
 
 ## Upload
 
-1. Open `firmware/stressball/stressball.ino` in Arduino IDE.
+1. Open the folder `firmware/stressball` in Visual Studio Code.
 2. Connect the board to the computer.
-3. Select the board **Seeed XIAO nRF52840 Sense** and its port.
-4. Do not hold the ball.
-5. Click **Upload**.
+3. Do not hold the ball.
+4. Click **Upload** in the PlatformIO toolbar. As an alternative, use this command:
 
-If the upload does not start, push the reset button two times quickly. Then select the new port and click **Upload** again.
+   ```bash
+   pio run -t upload
+   ```
+
+If the upload does not start, push the reset button two times quickly. Then start the upload again.
 
 ## Run
 
-1. Open **Serial Monitor**. Set the speed to 115200 baud.
+1. Click **Serial Monitor** in the PlatformIO toolbar. As an alternative, use this command:
+
+   ```bash
+   pio device monitor
+   ```
+
 2. Do not hold the ball for the first second. The firmware measures the pressure at rest during this time.
 3. Read the lines. There are 100 lines for each second:
 
    ```
    grip_hpa:0.3,accel_g:1.002,gsr_raw:512
    ```
-
-4. Open **Serial Plotter** to see the signals as curves.
 
 ## Errors
 
@@ -67,4 +71,4 @@ If the upload does not start, push the reset button two times quickly. Then sele
 
 ## Test status
 
-The firmware compiles for the Seeed XIAO nRF52840 Sense. No test was done on the hardware.
+The source file compiles with the Seeed nRF52 Arduino core for the Seeed XIAO nRF52840 Sense. No PlatformIO build was done. No test was done on the hardware.

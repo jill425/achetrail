@@ -1,3 +1,5 @@
+#include <Arduino.h>
+#include <Adafruit_TinyUSB.h>
 #include <Wire.h>
 #include <Adafruit_LPS28.h>
 #include <LSM6DS3.h>
