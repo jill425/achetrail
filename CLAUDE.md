@@ -14,6 +14,7 @@ Obey these rules for all work in this repository.
 - `eval/`: Python. Offline evaluation of stress detection on public datasets.
 - `app/`: Swift. SwiftUI and RealityKit. Xcode project `AcheTrail.xcodeproj`. Display name "AcheTrail". 3D head to select the pain location, headache diary, HealthKit import, let-down detector, MOH rules, pre-visit summary.
 - `supabase/`: Migrations and row-level security (RLS) policies.
+- `firmware/`: C++. PlatformIO project `firmware/stressball` for the Seeed XIAO nRF52840 Sense. Stress ball prototype. Reads grip pressure, acceleration, and skin conductance. Sends the values through USB.
 - `docs/`: Evidence, research proposal, and design decisions.
 
 ## Limits
