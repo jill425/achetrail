@@ -54,6 +54,16 @@ final class DiaryUITests: XCTestCase {
     }
 
     @MainActor
+    private var entryScreen: XCUIElement {
+        app.descendants(matching: .any)["entry-screen"]
+    }
+
+    @MainActor
+    private var headOfTheEntry: XCUIElement {
+        entryScreen.descendants(matching: .any)["head"]
+    }
+
+    @MainActor
     private func saveTheVertexAndOpenTheEntry() {
         recordTheVertex()
         app.buttons["pattern-save"].tap()
@@ -90,17 +100,34 @@ final class DiaryUITests: XCTestCase {
     func testATapOnTheHeadOfASavedEntryChangesNothing() {
         saveTheVertexAndOpenTheEntry()
         sleep(2)
-        app.descendants(matching: .any)["head"].tap()
+        headOfTheEntry.tap()
         sleep(1)
         XCTAssertEqual(app.staticTexts["entry-summary"].label, "表層：頭頂")
         XCTAssertFalse(app.staticTexts["focus-title"].exists)
     }
 
     @MainActor
+    func testAVerticalDragTurnsTheHeadOfAnEntryAndKeepsTheScreenOpen() {
+        saveTheVertexAndOpenTheEntry()
+        sleep(2)
+        let placeOfTheHead = headOfTheEntry.frame
+        let low = headOfTheEntry.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
+        let high = headOfTheEntry.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+        low.press(forDuration: 0.05, thenDragTo: high)
+        sleep(1)
+        XCTAssertEqual(headOfTheEntry.frame, placeOfTheHead)
+        app.buttons["entry-edit"].tap()
+        headOfTheEntry.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.5)).tap()
+        let summary = entryScreen.staticTexts["selected"]
+        let hasPoint = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "前額（點）"), object: summary)
+        XCTAssertEqual(XCTWaiter().wait(for: [hasPoint], timeout: 5), .completed, "summary is \(summary.label)")
+    }
+
+    @MainActor
     func testAnEditedLocationIsInTheSavedEntry() {
         saveTheVertexAndOpenTheEntry()
         app.buttons["entry-edit"].tap()
-        app.buttons["chip-templeLeft"].tap()
+        entryScreen.buttons["chip-templeLeft"].tap()
         app.buttons["entry-next"].tap()
         XCTAssertTrue(app.buttons["pattern-save"].waitForExistence(timeout: 5))
         app.buttons["pattern-save"].tap()
@@ -113,7 +140,7 @@ final class DiaryUITests: XCTestCase {
     func testCancelKeepsTheSavedEntry() {
         saveTheVertexAndOpenTheEntry()
         app.buttons["entry-edit"].tap()
-        app.buttons["chip-templeLeft"].tap()
+        entryScreen.buttons["chip-templeLeft"].tap()
         app.buttons["entry-cancel"].tap()
         let summary = app.staticTexts["entry-summary"]
         XCTAssertTrue(summary.waitForExistence(timeout: 5))

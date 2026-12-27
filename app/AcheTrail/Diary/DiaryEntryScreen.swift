@@ -27,16 +27,22 @@ struct DiaryEntryScreen: View {
                     Spacer(minLength: 0)
                 } else {
                     ScrollView {
-                        Text(Copy.summary(of: entry))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityIdentifier("entry-summary")
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(entry.startedAt, format: .dateTime.year().month().day().hour().minute())
+                                .font(.headline)
+                            Text(Copy.summary(of: entry))
+                                .accessibilityIdentifier("entry-summary")
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 Text(Copy.notMedicalAdvice).font(.footnote).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
-            .navigationTitle(Text(entry.startedAt, format: .dateTime.year().month().day().hour().minute()))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("entry-screen")
+            .navigationTitle(Text(entry.startedAt, format: .dateTime.month().day().hour().minute()))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
