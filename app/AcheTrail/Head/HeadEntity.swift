@@ -112,7 +112,6 @@ enum HeadEntity {
         let marks = Entity()
         marks.name = marksName
         head.addChild(marks)
-        shownMarks = nil
         return pivot
     }
 
@@ -133,13 +132,12 @@ enum HeadEntity {
         showMarks(record, zoom: zoom, on: pivot)
     }
 
-    private struct ShownMarks: Equatable {
+    private struct ShownMarks: Component, Equatable {
         let points: [PainPoint]
         let focus: PainFocus?
         let zoom: Float
     }
 
-    private static var shownMarks: ShownMarks?
     private static let dotRadius: Float = 0.0052
     private static let entryRadius: Float = 0.0024
     private static let dotMesh = MeshResource.generateSphere(radius: dotRadius)
@@ -150,8 +148,8 @@ enum HeadEntity {
 
     private static func showMarks(_ record: PainRecord, zoom: Float, on pivot: Entity) {
         let wanted = ShownMarks(points: record.points, focus: record.focus, zoom: zoom)
-        guard wanted != shownMarks, let marks = pivot.findEntity(named: marksName) else { return }
-        shownMarks = wanted
+        guard let marks = pivot.findEntity(named: marksName), marks.components[ShownMarks.self] != wanted else { return }
+        marks.components.set(wanted)
         for child in Array(marks.children) { child.removeFromParent() }
         for point in record.points {
             let skin = HeadShape.surfacePoint(along: point.direction) * metersPerUnit

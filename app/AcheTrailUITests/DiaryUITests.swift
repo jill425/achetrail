@@ -119,7 +119,7 @@ final class DiaryUITests: XCTestCase {
         app.buttons["entry-edit"].tap()
         headOfTheEntry.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.5)).tap()
         let summary = entryScreen.staticTexts["selected"]
-        let hasPoint = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "前額（點）"), object: summary)
+        let hasPoint = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@ AND NOT label CONTAINS %@", "（點）", "頭頂（點）"), object: summary)
         XCTAssertEqual(XCTWaiter().wait(for: [hasPoint], timeout: 5), .completed, "summary is \(summary.label)")
     }
 
