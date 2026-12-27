@@ -4,6 +4,7 @@ struct DiaryScreen: View {
     let diary: DiaryStore
     @Environment(\.dismiss) private var dismiss
     @State private var deleteFailed = false
+    @State private var opened: DiaryEntry?
 
     var body: some View {
         let counts = DiaryCounts(entries: diary.entries)
@@ -33,11 +34,16 @@ struct DiaryScreen: View {
                     }
                     Section(Copy.entriesTitle) {
                         ForEach(diary.entries) { entry in
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(entry.startedAt, format: .dateTime.year().month().day().hour().minute())
-                                    .font(.headline)
-                                Text(Copy.summary(of: entry)).font(.subheadline)
+                            Button { opened = entry } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(entry.startedAt, format: .dateTime.year().month().day().hour().minute())
+                                        .font(.headline)
+                                    Text(Copy.summary(of: entry)).font(.subheadline)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
                             .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("entry")
                         }
@@ -54,6 +60,7 @@ struct DiaryScreen: View {
                 }
             }
             .alert(Copy.saveFailed, isPresented: $deleteFailed) {}
+            .fullScreenCover(item: $opened) { DiaryEntryScreen(diary: diary, entry: $0) }
         }
     }
 

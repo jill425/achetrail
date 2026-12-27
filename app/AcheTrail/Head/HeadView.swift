@@ -5,6 +5,7 @@ struct HeadView: View {
     @Binding var record: PainRecord
     @Binding var pose: HeadPose
     var regionColors = false
+    var isReadOnly = false
     @State private var poseAtDragStart: HeadPose?
     @State private var poseAtPinchStart: HeadPose?
     @State private var dragIsSpent = false
@@ -54,6 +55,7 @@ struct HeadView: View {
         .gesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local).targetedToAnyEntity()
                 .onChanged { finger in
+                    guard !isReadOnly else { return }
                     let isANewTouch = finger.translation == .zero
                     if isANewTouch && finger.startLocation != fingerPlace { endTheTouch() }
                     switch touch {

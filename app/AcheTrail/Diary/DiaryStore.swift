@@ -25,11 +25,19 @@ final class DiaryStore {
     }
 
     func add(_ entry: DiaryEntry) throws {
-        try save((entries + [entry]).sorted { $0.startedAt > $1.startedAt })
+        try save(DiaryStore.newestFirst(entries + [entry]))
+    }
+
+    func update(_ entry: DiaryEntry) throws {
+        try save(DiaryStore.newestFirst(entries.map { $0.id == entry.id ? entry : $0 }))
     }
 
     func delete(_ id: DiaryEntry.ID) throws {
         try save(entries.filter { $0.id != id })
+    }
+
+    private static func newestFirst(_ entries: [DiaryEntry]) -> [DiaryEntry] {
+        entries.sorted { $0.startedAt > $1.startedAt }
     }
 
     private func save(_ changed: [DiaryEntry]) throws {

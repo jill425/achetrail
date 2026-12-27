@@ -63,4 +63,10 @@ The app shows the answers. It does not give a headache type.
 
 `AcheTrail/Diary/DiaryStore.swift` keeps all entries in the file `diary.json` in the Application Support folder of the app. The app does not upload this file. If the app cannot read the file, it does not write to the file.
 
+A tap on an entry in the diary opens the entry. The screen shows the saved record on the 3D head and all the answers. The strongest pain point is at the front. The user can turn the head and make it larger, but cannot change the record there.
+
+The "編輯" button lets the user change the record, then the answers and the start time. The app replaces the saved entry only when the user saves. The "取消" button keeps the saved entry.
+
+The app does not keep a record before the user saves it. If the app stops before that, the record is lost.
+
 The diary shows how frequently each state occurs on the day before an attack. It shows this for all attacks and for each quality. A group must have a minimum of 3 entries. The diary has no days without headache. Thus the counts show which states occur together with headache. They do not show a cause.

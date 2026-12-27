@@ -52,4 +52,71 @@ final class DiaryUITests: XCTestCase {
         XCTAssertTrue(app.buttons["quality-burning"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["quality-burning"].isSelected)
     }
+
+    @MainActor
+    private func saveTheVertexAndOpenTheEntry() {
+        recordTheVertex()
+        app.buttons["pattern-save"].tap()
+        XCTAssertTrue(app.staticTexts["還沒選擇位置"].waitForExistence(timeout: 5))
+        openTheEntry()
+    }
+
+    @MainActor
+    private func openTheEntry() {
+        app.buttons["open-diary"].tap()
+        let entry = app.buttons["entry"].firstMatch
+        XCTAssertTrue(entry.waitForExistence(timeout: 5))
+        entry.tap()
+        XCTAssertTrue(app.staticTexts["entry-summary"].waitForExistence(timeout: 30))
+    }
+
+    @MainActor
+    func testASavedEntryIsStillThereAfterTheAppStartsAgain() {
+        app.terminate()
+        app.launchArguments = ["-temporaryDiaryName", UUID().uuidString]
+        app.launch()
+        XCTAssertTrue(app.buttons["open-pattern"].waitForExistence(timeout: 30))
+        recordTheVertex()
+        app.buttons["pattern-save"].tap()
+        XCTAssertTrue(app.staticTexts["還沒選擇位置"].waitForExistence(timeout: 5))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["open-diary"].waitForExistence(timeout: 30))
+        openTheEntry()
+        XCTAssertEqual(app.staticTexts["entry-summary"].label, "表層：頭頂")
+    }
+
+    @MainActor
+    func testATapOnTheHeadOfASavedEntryChangesNothing() {
+        saveTheVertexAndOpenTheEntry()
+        sleep(2)
+        app.descendants(matching: .any)["head"].tap()
+        sleep(1)
+        XCTAssertEqual(app.staticTexts["entry-summary"].label, "表層：頭頂")
+        XCTAssertFalse(app.staticTexts["focus-title"].exists)
+    }
+
+    @MainActor
+    func testAnEditedLocationIsInTheSavedEntry() {
+        saveTheVertexAndOpenTheEntry()
+        app.buttons["entry-edit"].tap()
+        app.buttons["chip-templeLeft"].tap()
+        app.buttons["entry-next"].tap()
+        XCTAssertTrue(app.buttons["pattern-save"].waitForExistence(timeout: 5))
+        app.buttons["pattern-save"].tap()
+        let summary = app.staticTexts["entry-summary"]
+        XCTAssertTrue(summary.waitForExistence(timeout: 5))
+        XCTAssertEqual(summary.label, "表層：左太陽穴、頭頂")
+    }
+
+    @MainActor
+    func testCancelKeepsTheSavedEntry() {
+        saveTheVertexAndOpenTheEntry()
+        app.buttons["entry-edit"].tap()
+        app.buttons["chip-templeLeft"].tap()
+        app.buttons["entry-cancel"].tap()
+        let summary = app.staticTexts["entry-summary"]
+        XCTAssertTrue(summary.waitForExistence(timeout: 5))
+        XCTAssertEqual(summary.label, "表層：頭頂")
+    }
 }
