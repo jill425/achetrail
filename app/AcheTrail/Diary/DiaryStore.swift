@@ -12,7 +12,7 @@ final class DiaryStore {
         case unreadableFile
     }
 
-    static let defaultFile = URL.applicationSupportDirectory.appending(path: "diary.json")
+    nonisolated static let defaultFile = URL.applicationSupportDirectory.appending(path: "diary.json")
 
     init(file: URL = DiaryStore.defaultFile) {
         self.file = file
