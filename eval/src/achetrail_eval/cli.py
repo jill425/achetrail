@@ -3,6 +3,7 @@ from pathlib import Path
 
 from .evaluate import evaluate_cross, evaluate_split
 from .features import FEATURE_SETS, HEART_FEATURES
+from .let_down import let_down_markdown, run_let_down
 from .report import to_markdown
 from .swell import load_swell
 from .synthetic import subject_specific_stress
@@ -39,12 +40,18 @@ def main(argv=None):
     parser.add_argument("--synthetic", action="store_true")
     parser.add_argument("--wesad", type=Path)
     parser.add_argument("--swell", type=Path)
+    parser.add_argument("--let-down", action="store_true")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", type=Path)
     arguments = parser.parse_args(argv)
     if not (arguments.synthetic or arguments.wesad or arguments.swell):
         parser.error("give --synthetic, --wesad, or --swell")
-    table = to_markdown(run(arguments))
+    if arguments.let_down and not arguments.wesad:
+        parser.error("--let-down needs --wesad")
+    if arguments.let_down:
+        table = let_down_markdown(*run_let_down(arguments.wesad, arguments.seed))
+    else:
+        table = to_markdown(run(arguments))
     if arguments.out:
         arguments.out.parent.mkdir(parents=True, exist_ok=True)
         arguments.out.write_text(table)
