@@ -39,3 +39,14 @@ The model has two layers:
 - The deep layer is a smaller solid shape in the surface layer. A deep point is a soft sphere on this shape, because deep pain has no accurate position. The deep layer is not a model of an organ.
 
 `AcheTrail/Head/PainRecord.swift` keeps the points, the regions, and the item in focus.
+
+## Medicine overuse rules
+
+`AcheTrail/Medicine/` contains the rules for the medicine overuse (MOH) alert. No screen uses these rules yet. They get a list of `MedicineIntake` values and do not save data.
+
+- The rules count the days with medicine in one calendar month. Two intakes on the same day are one day.
+- Simple analgesics reach the threshold on 15 days. Each other class reaches it on 10 days. Two or more classes together reach it on 10 days in total.
+- The "near" level starts 3 days before a threshold. This margin is a choice of the project. It does not come from ICHD-3.
+- `MedicineOveruse.isSustained` is true when more than 3 calendar months in a row reach the threshold.
+
+The rules do not make a diagnosis. ICHD-3 also needs headache on 15 or more days each month, and these rules do not check that. The sources of the thresholds are in `docs/evidence.md`.
