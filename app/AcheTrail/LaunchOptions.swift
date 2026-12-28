@@ -26,7 +26,9 @@ struct LaunchOptions {
             focusedPoint: defaults.object(forKey: "focusedPoint") == nil ? nil : defaults.integer(forKey: "focusedPoint")
         )
         regionColors = defaults.bool(forKey: "regionColors")
-        if defaults.bool(forKey: "temporaryDiary") {
+        if let name = defaults.string(forKey: "temporaryDiaryName") {
+            diaryFile = URL.temporaryDirectory.appending(path: "diary-\(name).json")
+        } else if defaults.bool(forKey: "temporaryDiary") {
             diaryFile = URL.temporaryDirectory.appending(path: "diary-\(UUID().uuidString).json")
         }
     }

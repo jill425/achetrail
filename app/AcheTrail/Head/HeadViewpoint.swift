@@ -27,6 +27,22 @@ struct HeadPose: Equatable, Sendable {
         HeadPose(yaw: -azimuth * .pi / 180, pitch: elevation * .pi / 180, zoom: zoom, turnDuration: duration)
     }
 
+    static func showing(_ record: PainRecord) -> HeadPose {
+        let strongest = record.points.max { $0.intensity.rawValue < $1.intensity.rawValue }
+        let region = PainRegion.allCases.first { !record.depths(of: $0).isEmpty }
+        let facing: (azimuth: Float, elevation: Float)
+        if let strongest {
+            facing = (strongest.azimuth, strongest.elevation)
+        } else if let region, record.wholeHeadDepths.isEmpty {
+            facing = region.facing
+        } else {
+            facing = HeadViewpoint.front.facing
+        }
+        var pose = HeadPose.facing(azimuth: facing.azimuth, elevation: facing.elevation, duration: 0)
+        pose.pitch = min(max(pose.pitch, pitchRange.lowerBound), pitchRange.upperBound)
+        return pose
+    }
+
     func dragged(by translation: (width: Float, height: Float), radiansPerPoint: Float = 0.0105) -> HeadPose {
         let range = HeadPose.pitchRange
         let turn = radiansPerPoint / zoom

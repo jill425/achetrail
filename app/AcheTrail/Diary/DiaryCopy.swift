@@ -3,6 +3,8 @@ extension Copy {
     static let next = "下一步"
     static let back = "返回"
     static let save = "儲存"
+    static let edit = "編輯"
+    static let cancel = "取消"
     static let done = "完成"
     static let notAnswered = "未填"
     static let startedAt = "開始時間"

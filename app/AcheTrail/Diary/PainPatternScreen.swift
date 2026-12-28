@@ -5,8 +5,15 @@ struct PainPatternScreen: View {
     @Binding var details: AttackDetails
     let save: (Date) throws -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var startedAt = Date.now
+    @State private var startedAt: Date
     @State private var saveFailed = false
+
+    init(record: PainRecord, details: Binding<AttackDetails>, startedAt: Date = .now, save: @escaping (Date) throws -> Void) {
+        self.record = record
+        _details = details
+        _startedAt = State(initialValue: startedAt)
+        self.save = save
+    }
 
     var body: some View {
         NavigationStack {

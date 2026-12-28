@@ -60,6 +60,68 @@ struct DiaryTests {
         #expect(DiaryStore(file: file).entries.map(\.startedAt.timeIntervalSinceReferenceDate) == [100])
     }
 
+    @Test func aChangedEntryReplacesTheOldOneAfterTheAppOpensAgain() throws {
+        let diary = DiaryStore(file: file)
+        let old = entry(at: 100)
+        try diary.add(old)
+        try diary.add(entry(at: 200))
+        var record = old.record
+        record.tapHead(azimuth: 20, elevation: 25)
+        record.setFocusIntensity(.moderate)
+        let changed = DiaryEntry(id: old.id, startedAt: Date(timeIntervalSinceReferenceDate: 300), record: record, details: fullEntry().details)
+        try diary.update(changed)
+        let entries = DiaryStore(file: file).entries
+        #expect(entries.count == 2)
+        #expect(entries.first == changed)
+    }
+
+    @Test func aChangeToADeletedEntryDoesNotBringItBack() throws {
+        let diary = DiaryStore(file: file)
+        let old = entry()
+        try diary.add(old)
+        try diary.delete(old.id)
+        try diary.update(old)
+        #expect(diary.entries.isEmpty)
+    }
+
+    @Test func theRecordOfAnEntryKeepsPlaceDepthIntensityAndPulse() throws {
+        let record = fullEntry().record
+        try #require(record.points.count == 1)
+        #expect(record.points[0].azimuth == 62)
+        #expect(record.points[0].elevation == 14)
+        #expect(record.points[0].depths == [.surface])
+        #expect(record.points[0].intensity == .severe)
+        #expect(record.points[0].pulseSeconds == 0.8)
+        #expect(record.depths(of: .vertex) == [.surface, .deep])
+        #expect(record.focus == nil)
+    }
+
+    @Test func aSavedEntryOpensWithItsStrongestPointInFront() {
+        var record = PainRecord()
+        record.tapHead(azimuth: 62, elevation: 14)
+        record.tapHead(azimuth: 150, elevation: 10)
+        record.setFocusIntensity(.severe)
+        #expect(HeadPose.showing(record) == .facing(azimuth: 150, elevation: 10, duration: 0))
+    }
+
+    @Test func aSavedEntryWithOnlyARegionOpensWithThatRegionInFront() {
+        var record = PainRecord()
+        record.tap(.neckRight)
+        #expect(HeadPose.showing(record) == .facing(azimuth: -155, elevation: -30, duration: 0))
+    }
+
+    @Test func aSavedPointLowOnTheNeckOpensAtTheLowestAngleOfADrag() {
+        var record = PainRecord()
+        record.tapHead(azimuth: 150, elevation: -75)
+        #expect(HeadPose.showing(record).pitch == HeadPose.pitchRange.lowerBound)
+    }
+
+    @Test func aSavedEntryWithTheWholeHeadOpensFromTheFront() {
+        var record = PainRecord()
+        record.tapWholeHead()
+        #expect(HeadPose.showing(record) == .facing(azimuth: 0, elevation: 0, duration: 0))
+    }
+
     @Test func anUnreadableFileIsNotOverwritten() throws {
         try DiaryStore(file: file).add(entry())
         let damaged = Data("not a diary".utf8)
