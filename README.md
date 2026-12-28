@@ -4,6 +4,12 @@ AcheTrail records stress-related headache (migraine and tension-type headache) a
 
 AcheTrail is not a medical device. It does not diagnose. It does not recommend treatment.
 
+## App prototype
+
+<img src="docs/images/pain-location.png" width="320" alt="A 3D wire head with two pain points on the forehead. The bar shows a severe point on the left side at the surface and deep.">
+
+The picture shows the app in the iOS simulator with synthetic data. The user puts a severe point on the left side of the forehead at the two depths. The user puts a mild point on the right side at the surface.
+
 ## Problem
 
 Stress can trigger headache. The risk can increase when stress decreases after a stress peak (the "let-down" effect). Consumer watches give a stress score, but most published accuracy values are too high. Many studies put data from one person in both the training set and the test set.
