@@ -16,11 +16,15 @@ Headache is difficult to describe. Two persons can say "my head hurts" and mean 
 
 ## Research plan
 
-The working title is "The Shape of Pain". The plan has two main questions and one extension:
+The working title is "The Shape of Pain". The aim is to make pain visible, so that a person can record it and discuss it with a physician. The plan has three methods. Each method is for a different ability to describe pain.
 
-1. Can software change a patient's own words, in Chinese, into structured data that a physician can check?
-2. Can structured pain data, daily stress ratings, and watch data together show the headache risk of one person for the next day?
-3. Extension: How can a person record pain when it is difficult to describe the pain, for example during a severe headache?
+| Method | Persons | Question | Status |
+|---|---|---|---|
+| 1. Active description (main part) | Adults with headache who can describe the pain | Do records of the pain location during many weeks show changes and useful information for a physician? | App prototype |
+| 2. Unclear description (small test) | The same adults, when they cannot describe the pain clearly | Can language analysis change their own words into a location and a quality that they agree with? | Not started |
+| 3. Passive recognition (second part) | Newborns, who cannot speak | Can AI recognize pain from the face in an existing research dataset? Can it also show the level of pain? | Not started |
+
+The records can show which conditions occur together with pain. They cannot show the cause. A physician must find the cause.
 
 No patient data is collected at this time. A study with patients starts only after the approval of an ethics committee.
 
@@ -29,9 +33,9 @@ No patient data is collected at this time. A study with patients starts only aft
 | Part | Content | Status |
 |---|---|---|
 | `eval/` | Early exploration of stress detection on two public datasets. It is not a part of the research plan. | Exploration only |
-| `app/` | Swift app (SwiftUI and RealityKit). 3D head to select the pain location, headache diary, Apple Watch data through HealthKit, let-down alert, MOH alert, pre-visit summary. | Prototype: 3D wire head with pain points and 11 pain regions at two depths (surface and deep). The user can record the pain pattern and the state on the day before, and keep each attack in a local diary. The MOH alert is not in the Swift app yet. |
+| `app/` | Swift app (SwiftUI and RealityKit) for method 1. 3D head to select the pain location, headache diary, and pre-visit summary. | Prototype: 3D wire head with pain points and 11 pain regions at two depths (surface and deep). The user can record the pain pattern and the state on the day before, and keep each attack in a local diary. The daily record, the view of changes with time, and the pre-visit summary are not in the app yet. |
 | `supabase/` | Tables and RLS policies for users who give consent. | Planned |
-| `firmware/` | Stress ball firmware (C++ and PlatformIO). Reads grip pressure, acceleration, and skin conductance. Sends the values through USB. | Prototype: the source file compiles. No test on the hardware. No Bluetooth and no connection to the app. |
+| `firmware/` | Stress ball firmware (C++ and PlatformIO). Reads grip pressure, acceleration, and skin conductance. Sends the values through USB. | Prototype. It is not a part of the research plan. The PlatformIO build passes. No test on the hardware. No Bluetooth and no connection to the app. |
 
 ## Data and privacy
 
