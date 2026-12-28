@@ -29,7 +29,7 @@ No patient data is collected at this time. A study with patients starts only aft
 | Part | Content | Status |
 |---|---|---|
 | `eval/` | Early exploration of stress detection on two public datasets. It is not a part of the research plan. | Exploration only |
-| `app/` | Swift app (SwiftUI and RealityKit). 3D head to select the pain location, headache diary, Apple Watch data through HealthKit, let-down alert, MOH alert, pre-visit summary. | Prototype: 3D wire head with pain points and 11 pain regions at two depths (surface and deep). The diary, the local storage, and the MOH alert are not in the Swift app yet. |
+| `app/` | Swift app (SwiftUI and RealityKit). 3D head to select the pain location, headache diary, Apple Watch data through HealthKit, let-down alert, MOH alert, pre-visit summary. | Prototype: 3D wire head with pain points and 11 pain regions at two depths (surface and deep). The user can record the pain pattern and the state on the day before, and keep each attack in a local diary. The MOH alert is not in the Swift app yet. |
 | `supabase/` | Tables and RLS policies for users who give consent. | Planned |
 | `firmware/` | Stress ball firmware (C++ and PlatformIO). Reads grip pressure, acceleration, and skin conductance. Sends the values through USB. | Prototype: the source file compiles. No test on the hardware. No Bluetooth and no connection to the app. |
 

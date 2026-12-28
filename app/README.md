@@ -39,3 +39,28 @@ The model has two layers:
 - The deep layer is a smaller solid shape in the surface layer. A deep point is a soft sphere on this shape, because deep pain has no accurate position. The deep layer is not a model of an organ.
 
 `AcheTrail/Head/PainRecord.swift` keeps the points, the regions, and the item in focus.
+
+## Pain pattern
+
+After the user sets the location, the "下一步" button opens the pain pattern screen. All answers are optional. One set of answers applies to the full attack, not to each point.
+
+| Question | Values | Answers |
+|---|---|---|
+| Quality | stabbing, throbbing, pressing, tightening, burning, electric | More than one |
+| Extent | one spot, one patch, a band around the head, along a line | One |
+| Edge | sharp, diffuse | One |
+| Change with time | steady, throbbing, one flash, waves | One |
+| Signs during the attack | tears, red eye, swollen eyelid, flush or sweat, blocked nose | More than one |
+| Pain in other places | jaw, shoulder, upper back, arm, elsewhere | More than one |
+| Pain when the user touches the scalp | yes, no | One |
+| State on the day before | high stress, stress decrease, poor sleep, caffeine, alcohol, period, schedule change, painkiller | More than one |
+
+Each quality has a small animation. The user selects the animation that is most like the pain. The app does not show the quality on the 3D head yet. If "Reduce Motion" is on, the animations do not move.
+
+The app shows the answers. It does not give a headache type.
+
+## Diary
+
+`AcheTrail/Diary/DiaryStore.swift` keeps all entries in the file `diary.json` in the Application Support folder of the app. The app does not upload this file. If the app cannot read the file, it does not write to the file.
+
+The diary shows how frequently each state occurs on the day before an attack. It shows this for all attacks and for each quality. A group must have a minimum of 3 entries. The diary has no days without headache. Thus the counts show which states occur together with headache. They do not show a cause.

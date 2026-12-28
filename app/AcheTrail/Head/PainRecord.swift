@@ -1,6 +1,6 @@
 import simd
 
-enum PainIntensity: Int, CaseIterable, Sendable {
+enum PainIntensity: Int, CaseIterable, Codable, Sendable {
     case mild = 1, moderate, severe
 
     static let secondsToStartAHold = 0.35
@@ -29,7 +29,7 @@ enum PainPulse {
     }
 }
 
-struct PainPoint: Equatable, Sendable {
+struct PainPoint: Equatable, Codable, Sendable {
     let id: Int
     let azimuth: Float
     let elevation: Float

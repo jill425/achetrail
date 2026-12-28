@@ -5,6 +5,7 @@ struct LaunchOptions {
     var zoom: Float = 1
     var record = PainRecord()
     var regionColors = false
+    var diaryFile = DiaryStore.defaultFile
 
     init(defaults: UserDefaults = .standard) {
         if let name = defaults.string(forKey: "viewpoint"), let known = HeadViewpoint(rawValue: name) {
@@ -25,6 +26,9 @@ struct LaunchOptions {
             focusedPoint: defaults.object(forKey: "focusedPoint") == nil ? nil : defaults.integer(forKey: "focusedPoint")
         )
         regionColors = defaults.bool(forKey: "regionColors")
+        if defaults.bool(forKey: "temporaryDiary") {
+            diaryFile = URL.temporaryDirectory.appending(path: "diary-\(UUID().uuidString).json")
+        }
     }
 
     private static func regions(_ names: String?) -> Set<PainRegion> {
