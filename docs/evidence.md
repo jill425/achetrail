@@ -13,7 +13,7 @@ The evidence for AcheTrail is at hypothesis level. Do not make stronger claims t
 
 ## Wearable migraine prediction
 
-- Most wearable studies have 2 to 23 subjects and no external validation. Several models with moderate AUROC miss most attacks. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11395523/
+- One study in 2024 used night signals from 10 persons with migraine. The best general model had a recall of about 0.595, thus it can miss many attacks. The study had no external validation. Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11395523/
 
 ## Medication overuse headache (ICHD-3)
 

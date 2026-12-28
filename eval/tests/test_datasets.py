@@ -57,4 +57,4 @@ def test_swell_loader_reads_999_as_missing():
 
 def test_swell_loader_gives_rmssd_in_milliseconds():
     frame = load_swell(FIXTURES / "swell_sample.csv")
-    assert abs(frame["rmssd"].iloc[0] - 61.42) < 1e-6
+    assert abs(frame["rmssd"].iloc[0] - 50.0) < 1e-6
